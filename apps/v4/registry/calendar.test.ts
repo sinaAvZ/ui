@@ -32,7 +32,13 @@ describe("calendar registry items", () => {
     ...findFiles(resolve(appDir, "public/r/styles/new-york"), "calendar.json"),
   ]
 
-  it.each(sourceFiles.map((file) => [relative(appDir, file), file]))(
+  // This regression is specific to React Day Picker. The Aria and UI SDK
+  // calendars use different primitives and intentionally have no month_grid.
+  const dayPickerSources = sourceFiles.filter((file) =>
+    readFileSync(file, "utf-8").includes('from "react-day-picker"')
+  )
+
+  it.each(dayPickerSources.map((file) => [relative(appDir, file), file]))(
     "%s uses the react-day-picker v10 month_grid class key",
     (_, file) => {
       const source = readFileSync(file, "utf-8")
